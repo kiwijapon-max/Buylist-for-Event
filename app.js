@@ -109,6 +109,10 @@ const query = select('#query')
 const results = select('#results')
 const catalog = window.cardCatalog || []
 const more = select('#more')
+const autoSave = Boolean(window.autoSave)
+select('#saveMode').textContent = autoSave
+  ? '自動保存オン ｜ 公式から読み込んだ候補画像を「公式画像」に保存します。'
+  : '自動保存オフ ｜ 自動保存するには Event-Buylist.cmd から開いてください。'
 let matches = []
 let timer
 
@@ -143,7 +147,9 @@ function candidate(row) {
   image.loading = 'lazy'
   const source = document.createElement('small')
   button.append(image, row.name + '\n' + row.id + ' ・ ' + row.version, source)
-  const urls = sources(row)
+  const archive = '公式画像/' + encodeURIComponent(row.id) + '.webp'
+  const urls = autoSave ? [...sources(row), row.direct].filter(Boolean)
+    : [row.local, archive, row.remote].filter(Boolean)
   function loadNext() {
     const url = urls.shift()
     if (!url) {
@@ -159,7 +165,12 @@ function candidate(row) {
     }
     source.textContent = '読み込み中…'
     image.onload = () => {
-      source.textContent = url === row.local ? 'PCの画像' : '公式画像'
+      if (url === row.local) source.textContent = 'PCの画像'
+      else if (url === archive || (autoSave && url === row.remote)) {
+        source.textContent = '公式画像・保存済み'
+      } else {
+        source.textContent = '公式画像・未保存'
+      }
       button.disabled = false
       button.onclick = () => choose(row, url)
     }

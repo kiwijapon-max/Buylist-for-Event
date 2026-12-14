@@ -109,7 +109,8 @@ dialog::backdrop{background:#062449aa}
 <button id="closeSearch" type="button">閉じる</button>
 <h2 id="catalogTitle">カードを探す</h2>
 <input type="search" id="query" placeholder="例　アラクニ、Tunic、MST131" aria-label="カード名・番号" autofocus>
-<small>画像を選ぶと商品名と版が入ります。PCに画像が見つからない場合は公式から読み込みます。</small>
+<small>画像を選ぶと商品名と版が入ります。PCの画像を優先します。</small>
+<small id="saveMode"></small>
 <p id="status" role="status"></p>
 <div id="results"></div>
 <button type="button" id="more" hidden>続きを表示</button>
