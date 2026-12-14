@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Buylist | 買取表エディター</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f8;color:#172740;font:16px/1.6 system-ui,sans-serif}
+header{background:#15243d;color:white;padding:18px 5%;font:bold 20px system-ui}
+header span{color:#72e7ca}
+main{width:min(1120px,92%);margin:40px auto;display:grid;grid-template-columns:310px 1fr;gap:32px;align-items:start}
+form,article{background:white;border:1px solid #dde3ed;border-radius:16px;padding:22px}
+h1,h2{font-size:21px;margin:0 0 18px}
+label{display:block;margin:16px 0;font-size:14px;font-weight:bold}
+input,button{font:inherit;padding:11px;border-radius:8px;border:1px solid #ccd5df;background:white;color:inherit}
+input,form button:not([hidden]){display:block;width:100%;margin-top:6px;font-weight:400}
+button{cursor:pointer;font-weight:bold}
+button:hover{background:#edf7f6}
+button[type=submit]{background:#007866;color:white;font-weight:bold}
+button[type=submit]:hover{background:#005c50}
+img{width:100%;height:180px;object-fit:contain}
+form img{height:110px}
+section{min-width:0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr));gap:16px}
+article{text-align:center;padding:16px;overflow-wrap:anywhere}
+article button{padding:6px 16px;font-size:14px;margin:4px}
+strong{display:block;font-size:26px;color:#c13924;margin:6px 0}
+#empty{border:2px dashed #c8d2e1;border-radius:16px;text-align:center;padding:70px 12px;color:#53627a}
+#count{font-size:14px;color:#52647d}
+@media(max-width:720px){main{grid-template-columns:1fr;margin:20px auto}}
+@media print{header,form,button,#count{display:none}main{display:block;width:100%;margin:0}article{break-inside:avoid}body{background:white}}
+</style>
+<header><span>◆</span> Event Buylist</header>
+<main>
+<form>
+<h1 id="heading">商品を追加</h1>
+<label>商品画像<input type="file" accept="image/png,image/jpeg,image/webp" required></label>
+<img id="preview" hidden alt="選択中の商品画像">
+<label>商品名<input name="titleText" required placeholder="商品名を入力"></label>
+<label>買取価格（円）<input name="amount" inputmode="numeric" required pattern="[0-9]+" placeholder="例 12000"></label>
+<button type="submit">買取表に追加</button>
+<button type="reset" hidden>キャンセル</button>
+<small>入力内容はページを閉じると消えます。保存にはブラウザの印刷からPDFを選んでください。</small>
+</form>
+<section>
+<h2>イベント買取表　<span id="count" aria-live="polite">0件</span></h2>
+<div id="empty">追加した商品がここに表示されます</div>
+<div id="list"></div>
+</section>
+</main>
+<template><article><img alt=""><b></b><strong></strong><button>編集</button><button>削除</button></article></template>
+<script src="product.js"></script>
+<script src="app.js"></script>
+</html>
