@@ -2,12 +2,13 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Event Buylist | 買取表エディター</title>
+<title>Event Buylist v1.0.0 | 買取表エディター</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf6f5;color:#172740;font:16px/1.6 system-ui,sans-serif}
 header{background:linear-gradient(105deg,#06284b,#00675f);color:white;padding:18px 5%;font:bold 20px system-ui}
 header span{color:#72e7ca}
+header .version{display:inline-block;margin-left:6px;padding:2px 9px;border:1px solid #72e7ca80;border-radius:12px;font-size:14px;vertical-align:middle}
 main{width:min(1120px,92%);margin:40px auto;display:grid;grid-template-columns:310px 1fr;gap:32px;align-items:start}
 form{background:white;border:1px solid #dde3ed;border-radius:16px;padding:22px}
 h1,h2{font-size:21px;margin:0 0 18px}
@@ -59,7 +60,7 @@ dialog::backdrop{background:#062449aa}
 #more{width:100%;margin-top:12px}
 #more[hidden]{display:none}
 </style>
-<header><span>◆</span> Event Buylist</header>
+<header><span>◆</span> Event Buylist <span class="version">v1.0.0</span></header>
 <main>
 <aside>
 <label>店名・イベント名<input id="brand" value="EVENT BUYLIST" maxlength="12"></label>
