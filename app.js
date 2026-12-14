@@ -14,7 +14,9 @@ function render() {
   for (let start = 0; start < Math.max(cards.length, 1); start += 20) {
     const page = select('#page').content.firstElementChild.cloneNode(true)
     page.querySelector('.brand').textContent = select('#brand').value || '　'
-    page.querySelector('.banner').textContent = select('#banner').value || '　'
+    const banner = page.querySelector('.banner')
+    banner.textContent = select('#banner').value || '　'
+    banner.style.fontSize = Math.min(6.8, 64 / banner.textContent.length) + 'cqw'
     const grid = page.querySelector('.grid')
     for (let i = start; i < start + 20; i++) {
       const slot = cards[i] || document.createElement('div')
