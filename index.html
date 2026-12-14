@@ -46,6 +46,18 @@ footer{background:#073554;color:#d1fff0;font:bold 1.8cqw/5cqw system-ui;letter-s
 @media(max-width:720px){main{grid-template-columns:1fr;margin:20px auto}}
 @page{size:A4;margin:10mm}
 @media print{header,aside,.actions,h2,.slot{display:none}main{display:block;width:100%;margin:0}.page{margin:0;box-shadow:none;break-after:page}.page:last-child{break-after:auto}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+#find{background:#064b76;color:white}
+dialog{width:min(940px,96%);border:0;border-radius:18px;color:#073554;padding:20px;max-height:90vh}
+dialog::backdrop{background:#062449aa}
+#closeSearch{float:right;padding:5px 12px}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr));gap:10px}
+#results button{font-size:14px;overflow-wrap:anywhere;white-space:pre-line;padding:8px}
+#results button:hover{border-color:#007866}
+#results img{display:block;height:185px;margin-bottom:6px}
+#results small{margin:5px 0 0;color:#006958}
+#more{width:100%;margin-top:12px}
+#more[hidden]{display:none}
 </style>
 <header><span>◆</span> Event Buylist</header>
 <main>
@@ -54,7 +66,8 @@ footer{background:#073554;color:#d1fff0;font:bold 1.8cqw/5cqw system-ui;letter-s
 <label>見出し<input id="banner" value="FAB高額買取" maxlength="13"></label>
 <form>
 <h1 id="heading">商品を追加</h1>
-<label>商品画像<input type="file" accept="image/png,image/jpeg,image/webp" required></label>
+<button type="button" id="find">カード名・番号から探す</button>
+<label>商品画像（手動で選ぶ場合）<input type="file" accept="image/png,image/jpeg,image/webp" required></label>
 <img id="preview" hidden alt="選択中の商品画像">
 <label>商品名<input name="titleText" required placeholder="商品名を入力"></label>
 <label>版（任意）<input name="edition" maxlength="14" placeholder="初版、RF、Cold Foil など"></label>
@@ -92,6 +105,17 @@ footer{background:#073554;color:#d1fff0;font:bold 1.8cqw/5cqw system-ui;letter-s
 <div class="brand"></div><div class="banner"></div>
 </div><div class="grid"></div><footer>表示の言語・版に対応する買取価格です。</footer></div></template>
 <template id="card"><article><img alt=""><b></b><em></em><strong></strong><div class="actions"><button>編集</button><button>削除</button></div></article></template>
+<dialog id="catalog" aria-labelledby="catalogTitle">
+<button id="closeSearch" type="button">閉じる</button>
+<h2 id="catalogTitle">カードを探す</h2>
+<input type="search" id="query" placeholder="例　アラクニ、Tunic、MST131" aria-label="カード名・番号" autofocus>
+<small>画像を選ぶと商品名と版が入ります。PCに画像が見つからない場合は公式から読み込みます。</small>
+<p id="status" role="status"></p>
+<div id="results"></div>
+<button type="button" id="more" hidden>続きを表示</button>
+</dialog>
+<script src="catalog.local.js"></script>
+<script src="search.js"></script>
 <script src="product.js"></script>
 <script src="app.js"></script>
 </html>
