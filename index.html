@@ -5,11 +5,11 @@
 <title>Event Buylist | 買取表エディター</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f4f8;color:#172740;font:16px/1.6 system-ui,sans-serif}
-header{background:#15243d;color:white;padding:18px 5%;font:bold 20px system-ui}
+body{margin:0;background:#edf6f5;color:#172740;font:16px/1.6 system-ui,sans-serif}
+header{background:linear-gradient(105deg,#06284b,#00675f);color:white;padding:18px 5%;font:bold 20px system-ui}
 header span{color:#72e7ca}
 main{width:min(1120px,92%);margin:40px auto;display:grid;grid-template-columns:310px 1fr;gap:32px;align-items:start}
-form,article{background:white;border:1px solid #dde3ed;border-radius:16px;padding:22px}
+form{background:white;border:1px solid #dde3ed;border-radius:16px;padding:22px}
 h1,h2{font-size:21px;margin:0 0 18px}
 label{display:block;margin:16px 0;font-size:14px;font-weight:bold}
 input,button{font:inherit;padding:11px;border-radius:8px;border:1px solid #ccd5df;background:white;color:inherit}
@@ -24,25 +24,28 @@ section{min-width:0}
 #count,small{font-size:13px;color:#52647d}
 small{display:block;margin-top:12px}
 #list{container-type:inline-size}
-.page{background:linear-gradient(125deg,#353538,#1e1e20);color:white;margin-bottom:20px;text-align:center;break-inside:avoid}
-.brand{background:white;color:#191516;letter-spacing:.1em;font:bold 6cqw/1.45 Georgia,serif;border-bottom:2cqw solid #ac0806}
-.banner{margin-top:-4cqw;font:1000 6.5cqw/1.3 system-ui;color:#ffcb31;-webkit-text-stroke:.6cqw black;paint-order:stroke fill;text-shadow:0 .5cqw .7cqw black}
-.grid{display:grid;grid-template:repeat(4,25cqw)/repeat(5,1fr);gap:1.5cqw;margin:2cqw 3cqw;position:relative}
-.grid:before,.grid:after{content:"";position:absolute;inset:-1.4cqw;pointer-events:none;border:solid #cf1914;border-width:.65cqw 0;clip-path:polygon(0 0,10% 0,10% 100%,0 100%,0 0,90% 0,100% 0,100% 100%,90% 100%,90% 0)}
-.grid:after{border-width:0 .65cqw;clip-path:polygon(0 0,100% 0,100% 8%,0 8%,0 92%,100% 92%,100% 100%,0 100%)}
-article,.slot{position:relative;min-width:0;border-radius:.6cqw}
-.slot{border:1px dashed #ffffff32;background:#ffffff05}
-article img{display:block;height:22cqw;background:#111;border-radius:.6cqw}
-article b{display:block;font-size:1.95cqw;line-height:3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-strong{position:absolute;bottom:3.3cqw;left:0;width:100%;color:#d70909;font:bold 3cqw/1.3 Arial,sans-serif;white-space:pre;-webkit-text-stroke:.55cqw white;paint-order:stroke fill;text-shadow:0 0 .7cqw white}
-em{position:absolute;top:0;left:0;background:#191919ed;color:#ffda67;font:700 2cqw/1.3 system-ui;padding:0 .4cqw;max-width:100%;overflow-wrap:anywhere}
+ .page{background:#effaf7;color:#073554;margin-bottom:20px;text-align:center;break-inside:avoid;box-shadow:0 6px 28px #0735541a}
+.mast{position:relative;height:19cqw;overflow:hidden;background:linear-gradient(110deg,#062449 10%,#005989 65%,#008b86);text-align:left}
+.mast svg{position:absolute;right:0;bottom:0;width:100%;height:100%}
+.brand,.banner{position:relative;margin-left:4cqw;white-space:nowrap}
+.brand{padding-top:2.5cqw;letter-spacing:.18em;color:#86ffce;font:800 2.5cqw/1.3 system-ui}
+.banner{color:white;font:900 6.8cqw/1.35 system-ui;letter-spacing:.025em}
+.grid{display:grid;grid-template:repeat(4,25cqw)/repeat(5,minmax(0,1fr));gap:1.5cqw;margin:2cqw 2.5cqw}
+article,.slot{position:relative;min-width:0;border-radius:1cqw;overflow:hidden}
+.slot{border:1px dashed #9acdc4;background:#e2f3ef}
+article{background:white;box-shadow:0 .2cqw .65cqw #07355426}
+article img{display:block;height:22cqw;background:#092d49}
+article b{display:block;font-size:1.85cqw;line-height:3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .4cqw}
+strong{position:absolute;bottom:3cqw;left:0;width:100%;padding:.35cqw 0;color:white;background:linear-gradient(110deg,#064b76,#007358);font:900 3cqw/1.16 Arial,sans-serif;white-space:pre;font-variant-numeric:tabular-nums}
+em{position:absolute;top:0;left:0;background:#8affcd;color:#00344c;font:800 1.8cqw/1.35 system-ui;padding:.25cqw .7cqw;max-width:100%;overflow-wrap:anywhere;border-radius:0 0 .8cqw 0}
+em:empty{display:none}
 .actions{position:absolute;inset:0;background:#101829a8;display:flex;flex-direction:column;justify-content:center;opacity:0}
 .actions:hover,.actions:focus-within{opacity:1}
 .actions button{padding:.4cqw;margin:.6cqw;font-size:2cqw;color:#172740}
-footer{font:bold 2cqw/1.6 system-ui;padding:2cqw 1cqw}
+footer{background:#073554;color:#d1fff0;font:bold 1.8cqw/5cqw system-ui;letter-spacing:.06em}
 @media(max-width:720px){main{grid-template-columns:1fr;margin:20px auto}}
 @page{size:A4;margin:10mm}
-@media print{header,aside,.actions,h2,.slot{display:none}main{display:block;width:100%;margin:0}.page{margin:0;break-after:page}.page:last-child{break-after:auto}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{header,aside,.actions,h2,.slot{display:none}main{display:block;width:100%;margin:0}.page{margin:0;box-shadow:none;break-after:page}.page:last-child{break-after:auto}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 <header><span>◆</span> Event Buylist</header>
 <main>
@@ -68,7 +71,26 @@ footer{font:bold 2cqw/1.6 system-ui;padding:2cqw 1cqw}
 <div id="list"></div>
 </section>
 </main>
-<template id="page"><div class="page"><div class="brand"></div><div class="banner"></div><div class="grid"></div><footer>表示の言語・版に対応する買取価格です。</footer></div></template>
+<template id="page"><div class="page">
+<div class="mast">
+<svg viewBox="0 0 1000 190" role="img" aria-label="緑の丘を歩くキウイ">
+  <circle cx="834" cy="100" r="80" fill="#92f5cd"/>
+  <path fill="#288ab2" d="M450 190L666 92l51 22 53-32 96 65 134-98v141Z"/>
+  <path fill="#009789" d="M305 190Q520 129 705 151T1000 93v97Z"/>
+  <path fill="#005671" d="M477 190Q633 136 770 161T1000 118v72Z"/>
+  <path fill="#39d49b" d="M582 190Q787 126 1000 167v23Z"/>
+  <path fill="#00775f" d="M683 190Q854 139 1000 146v44Z"/>
+  <g fill="#062846">
+    <path d="M835 127l-7 21-17 3 22 1 11-24M859 127l9 17-10 9 17-8-8-22"/>
+    <path d="M772 97Q746 109 713 145Q735 113 768 92Z"/>
+    <path d="M764 96C763 77 783 68 799 83C816 63 830 53 855 55C889 57 906 85 906 116L899 111L901 121L893 118Q868 143 825 133Q804 129 794 110Q775 115 764 96Z"/>
+  </g>
+  <circle cx="780" cy="90" r="3.3" fill="white"/>
+  <path d="M828 85Q850 62 879 88Q853 75 828 85M837 96Q856 81 884 100Q859 91 837 96" fill="#138693"/>
+  <path fill="#b5ffe8" d="M696 38l2 8 8 2-8 2-2 8-2-8-8-2 8-2ZM939 42l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+</svg>
+<div class="brand"></div><div class="banner"></div>
+</div><div class="grid"></div><footer>表示の言語・版に対応する買取価格です。</footer></div></template>
 <template id="card"><article><img alt=""><b></b><em></em><strong></strong><div class="actions"><button>編集</button><button>削除</button></div></article></template>
 <script src="product.js"></script>
 <script src="app.js"></script>
