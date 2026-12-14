@@ -21,34 +21,55 @@ button[type=submit]:hover{background:#005c50}
 img{width:100%;height:180px;object-fit:contain}
 form img{height:110px}
 section{min-width:0}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr));gap:16px}
-article{text-align:center;padding:16px;overflow-wrap:anywhere}
-article button{padding:6px 16px;font-size:14px;margin:4px}
-strong{display:block;font-size:26px;color:#c13924;margin:6px 0}
-#empty{border:2px dashed #c8d2e1;border-radius:16px;text-align:center;padding:70px 12px;color:#53627a}
-#count{font-size:14px;color:#52647d}
+#count,small{font-size:13px;color:#52647d}
+small{display:block;margin-top:12px}
+#list{container-type:inline-size}
+.page{background:linear-gradient(125deg,#353538,#1e1e20);color:white;margin-bottom:20px;text-align:center;break-inside:avoid}
+.brand{background:white;color:#191516;letter-spacing:.1em;font:bold 6cqw/1.45 Georgia,serif;border-bottom:2cqw solid #ac0806}
+.banner{margin-top:-4cqw;font:1000 6.5cqw/1.3 system-ui;color:#ffcb31;-webkit-text-stroke:.6cqw black;paint-order:stroke fill;text-shadow:0 .5cqw .7cqw black}
+.grid{display:grid;grid-template:repeat(4,25cqw)/repeat(5,1fr);gap:1.5cqw;margin:2cqw 3cqw;position:relative}
+.grid:before,.grid:after{content:"";position:absolute;inset:-1.4cqw;pointer-events:none;border:solid #cf1914;border-width:.65cqw 0;clip-path:polygon(0 0,10% 0,10% 100%,0 100%,0 0,90% 0,100% 0,100% 100%,90% 100%,90% 0)}
+.grid:after{border-width:0 .65cqw;clip-path:polygon(0 0,100% 0,100% 8%,0 8%,0 92%,100% 92%,100% 100%,0 100%)}
+article,.slot{position:relative;min-width:0;border-radius:.6cqw}
+.slot{border:1px dashed #ffffff32;background:#ffffff05}
+article img{display:block;height:22cqw;background:#111;border-radius:.6cqw}
+article b{display:block;font-size:1.95cqw;line-height:3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+strong{position:absolute;bottom:3.3cqw;left:0;width:100%;color:#d70909;font:bold 3cqw/1.3 Arial,sans-serif;white-space:pre;-webkit-text-stroke:.55cqw white;paint-order:stroke fill;text-shadow:0 0 .7cqw white}
+em{position:absolute;top:0;left:0;background:#191919ed;color:#ffda67;font:700 2cqw/1.3 system-ui;padding:0 .4cqw;max-width:100%;overflow-wrap:anywhere}
+.actions{position:absolute;inset:0;background:#101829a8;display:flex;flex-direction:column;justify-content:center;opacity:0}
+.actions:hover,.actions:focus-within{opacity:1}
+.actions button{padding:.4cqw;margin:.6cqw;font-size:2cqw;color:#172740}
+footer{font:bold 2cqw/1.6 system-ui;padding:2cqw 1cqw}
 @media(max-width:720px){main{grid-template-columns:1fr;margin:20px auto}}
-@media print{header,form,button,#count{display:none}main{display:block;width:100%;margin:0}article{break-inside:avoid}body{background:white}}
+@page{size:A4;margin:10mm}
+@media print{header,aside,.actions,h2,.slot{display:none}main{display:block;width:100%;margin:0}.page{margin:0;break-after:page}.page:last-child{break-after:auto}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 <header><span>◆</span> Event Buylist</header>
 <main>
+<aside>
+<label>店名・イベント名<input id="brand" value="EVENT BUYLIST" maxlength="12"></label>
+<label>見出し<input id="banner" value="FAB高額買取" maxlength="13"></label>
 <form>
 <h1 id="heading">商品を追加</h1>
 <label>商品画像<input type="file" accept="image/png,image/jpeg,image/webp" required></label>
 <img id="preview" hidden alt="選択中の商品画像">
 <label>商品名<input name="titleText" required placeholder="商品名を入力"></label>
+<label>版（任意）<input name="edition" maxlength="14" placeholder="初版、RF、Cold Foil など"></label>
 <label>買取価格（円）<input name="amount" inputmode="numeric" required pattern="[0-9]+" placeholder="例 12000"></label>
+<label>英語版の価格（任意・円）<input name="english" inputmode="numeric" pattern="[0-9]+" placeholder="例 15000"></label>
+<small>英語版の価格を入力すると、上の買取価格を日本語版として表示します。</small>
 <button type="submit">買取表に追加</button>
 <button type="reset" hidden>キャンセル</button>
 <small>入力内容はページを閉じると消えます。保存にはブラウザの印刷からPDFを選んでください。</small>
-</form>
+</form></aside>
 <section>
 <h2>イベント買取表　<span id="count" aria-live="polite">0件</span></h2>
-<div id="empty">追加した商品がここに表示されます</div>
+<h2><button onclick="window.print()">印刷・PDF保存</button>　<small>商品にカーソルを合わせるかタップして編集</small></h2>
 <div id="list"></div>
 </section>
 </main>
-<template><article><img alt=""><b></b><strong></strong><button>編集</button><button>削除</button></article></template>
+<template id="page"><div class="page"><div class="brand"></div><div class="banner"></div><div class="grid"></div><footer>表示の言語・版に対応する買取価格です。</footer></div></template>
+<template id="card"><article><img alt=""><b></b><em></em><strong></strong><div class="actions"><button>編集</button><button>削除</button></div></article></template>
 <script src="product.js"></script>
 <script src="app.js"></script>
 </html>
