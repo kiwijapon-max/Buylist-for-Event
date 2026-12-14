@@ -36,13 +36,14 @@ function showImage(url) {
 }
 
 file.onchange = () => {
-  if (pending) URL.revokeObjectURL(pending)
+  if (pending.startsWith('blob:')) URL.revokeObjectURL(pending)
   pending = file.files.length ? URL.createObjectURL(file.files[0]) : ''
+  file.required = !pending && !editing
   showImage(pending || editing?.querySelector('img').src)
 }
 
 form.onreset = () => {
-  if (pending) URL.revokeObjectURL(pending)
+  if (pending.startsWith('blob:')) URL.revokeObjectURL(pending)
   pending = ''
   editing = null
   file.required = true
@@ -63,7 +64,7 @@ form.onsubmit = event => {
   const card = editing || select('#card').content.firstElementChild.cloneNode(true)
   const image = card.querySelector('img')
   if (pending) {
-    if (editing) URL.revokeObjectURL(image.src)
+    if (editing && image.src.startsWith('blob:')) URL.revokeObjectURL(image.src)
     image.src = pending
     pending = ''
   }
@@ -94,7 +95,7 @@ form.onsubmit = event => {
   remove.onclick = () => {
     if (!confirm(item.name + ' を買取表から削除しますか？')) return
     if (editing === card) form.reset()
-    URL.revokeObjectURL(image.src)
+    if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src)
     cards.splice(cards.indexOf(card), 1)
     render()
   }
@@ -102,3 +103,92 @@ form.onsubmit = event => {
   form.reset()
   render()
 }
+
+const dialog = select('#catalog')
+const query = select('#query')
+const results = select('#results')
+const catalog = window.cardCatalog || []
+const more = select('#more')
+let matches = []
+let timer
+
+select('#find').onclick = () => {
+  dialog.showModal()
+  query.focus()
+  query.select()
+  if (!query.value) updateSearch()
+}
+select('#closeSearch').onclick = () => dialog.close()
+
+function choose(row, url) {
+  if (pending.startsWith('blob:')) URL.revokeObjectURL(pending)
+  pending = url
+  file.value = ''
+  file.required = false
+  showImage(url)
+  titleText.value = row.name
+  edition.value = row.version
+  dialog.close()
+  amount.focus()
+  amount.select()
+}
+
+function candidate(row) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.disabled = true
+  const image = new Image()
+  image.alt = row.name
+  image.referrerPolicy = 'no-referrer'
+  image.loading = 'lazy'
+  const source = document.createElement('small')
+  button.append(image, row.name + '\n' + row.id + ' ・ ' + row.version, source)
+  const urls = sources(row)
+  function loadNext() {
+    const url = urls.shift()
+    if (!url) {
+      image.remove()
+      source.textContent = '画像なし・名前と版だけ入力'
+      button.onclick = () => {
+        choose(row, '')
+        file.required = true
+        file.focus()
+      }
+      button.disabled = false
+      return
+    }
+    source.textContent = '読み込み中…'
+    image.onload = () => {
+      source.textContent = url === row.local ? 'PCの画像' : '公式画像'
+      button.disabled = false
+      button.onclick = () => choose(row, url)
+    }
+    image.onerror = loadNext
+    image.src = url
+  }
+  loadNext()
+  return button
+}
+
+function showMore() {
+  const start = results.childElementCount
+  for (const row of matches.slice(start, start + 12)) results.append(candidate(row))
+  more.hidden = results.childElementCount >= matches.length
+  select('#status').textContent = !catalog.length ? '検索用データがありません。手動で画像を選べます。'
+    : !query.value.trim() ? 'カード名かカード番号を入力してください。'
+    : matches.length ? matches.length + '件中 ' + results.childElementCount + '件を表示'
+    : '見つかりません。名前の一部や番号でお試しください。'
+}
+
+function updateSearch() {
+  results.replaceChildren()
+  matches = search(catalog, query.value)
+  showMore()
+}
+query.oninput = () => {
+  clearTimeout(timer)
+  results.replaceChildren()
+  more.hidden = true
+  timer = setTimeout(updateSearch, 280)
+}
+more.onclick = showMore
