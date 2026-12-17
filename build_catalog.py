@@ -1,4 +1,5 @@
 """Build a private browser index using the local price database and Windows images."""
+import csv
 import json
 from pathlib import Path
 import re
@@ -56,7 +57,29 @@ def label(fid):
     return ' '.join(version)
 
 
-def build(db, images):
+PRODUCT = re.compile(r'((?:IAR|MPA)\d{3})【JP】(?:『(RF|CF|MV|Marvel)』)?【[^】]*】(.+?)/(.+)')
+EXTRA = ROOT / 'products.local.txt'
+
+
+def supplement(entries, images, products):
+    for product in products:
+        match = PRODUCT.fullmatch(product.strip())
+        if not match:
+            continue
+        code, finish, name, alias = match.groups()
+        fid = 'JA_' + code
+        # Earlier IAR Marvel products were listed as CF in BASE.
+        if finish == 'Marvel' or (finish == 'CF' and code.startswith('IAR')
+                                  and fid + '-MV' in entries):
+            finish = 'MV'
+        if finish:
+            fid += '-' + finish
+        entries.setdefault(fid, dict(id=fid, name=name.strip(), alias=alias.strip(),
+                                     code=code, version=label(fid), local=images.get(fid, ''),
+                                     remote=PUBLIC+'normal/'+fid+'.webp'))
+
+
+def build(db, images, products=()):
     entries = {}
     for payload, in db.execute('SELECT payload_json FROM catalog_source_cards'):
         detail = json.loads(payload)['card_detail']
@@ -95,6 +118,7 @@ def build(db, images):
         alias = names.get((slug, 'JP' if lang == 'EN' else 'EN'), '')
         entries[fid] = dict(id=fid, name=name, alias=alias, code=fid, version=label(fid),
                             local=images.get(fid, ''), remote=PUBLIC+'normal/'+fid+'.webp')
+    supplement(entries, images, products)
     return list(entries.values())
 
 
@@ -103,8 +127,14 @@ if __name__ == '__main__':
     base = Path(sys.argv[1]).resolve()
     if not base.is_dir():
         raise SystemExit('商品写真フォルダが見つかりません')
+    products = set(EXTRA.read_text(encoding='utf8').splitlines()) if EXTRA.exists() else set()
+    if len(sys.argv) > 2:
+        with open(sys.argv[2], encoding='cp932', newline='') as source:
+            products.update(row['商品名'] for row in csv.DictReader(source)
+                            if PRODUCT.fullmatch(row['商品名']))
+        EXTRA.write_text('\n'.join(sorted(products)), encoding='utf8')
     with sqlite3.connect(db_path.as_uri() + '?mode=ro&immutable=1', uri=True) as db:
-        rows = build(db, photos(base))
+        rows = build(db, photos(base), sorted(products))
     data = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
     (ROOT / 'catalog.local.js').write_text('window.cardCatalog=' + data + ';\n', encoding='utf8')
     print(len(rows), 'entries,', sum(bool(row['local']) for row in rows), 'local')

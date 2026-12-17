@@ -13,7 +13,9 @@ function search(rows, query) {
     }
     if (row.tokens.some(word => word.includes(key))) matches.push(row)
   }
-  const score = row => (row.tokens[0] === key ? 4 : 0) + (row.local ? 2 : 0) +
+  const setMatch = /^[a-z0-9]{3}$/.test(key) && new RegExp('^(?:ja|u|r)?' + key + '[0-9]{3}')
+  const score = row => (setMatch && setMatch.test(row.tokens[0]) ? 8 : 0) +
+    (row.tokens[0] === key ? 4 : 0) + (row.local ? 2 : 0) +
     (row.tokens.includes(key) ? 1 : 0)
   return matches.sort((a,b) => score(b) - score(a))
 }

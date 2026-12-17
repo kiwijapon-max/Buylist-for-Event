@@ -15,3 +15,8 @@ test('ローカルを優先、見つからなければ公式',()=>{
   assert.deepEqual(sources(rows[1]),[rows[1].local,rows[1].remote])
   assert.deepEqual(sources(rows[0]),[rows[0].remote])
 })
+
+test('セット略号を英名の部分一致より優先', () => {
+  const cards = [{id:'WTR006',name:'Rampage',local:'photo'}, {id:'JA_MPA001'}]
+  assert.equal(search(cards,'mpa')[0].id, 'JA_MPA001')
+})
