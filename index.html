@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Event Buylist v1.0.0 | 買取表エディター</title>
+<title>Event Buylist v1.1.0 | 買取表エディター</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf6f5;color:#172740;font:16px/1.6 system-ui,sans-serif}
@@ -59,10 +59,24 @@ dialog::backdrop{background:#062449aa}
 #results small{margin:5px 0 0;color:#006958}
 #more{width:100%;margin-top:12px}
 #more[hidden]{display:none}
+#library{background:white;border-radius:14px;padding:16px;border:1px solid #dde3ed}
+#library select{width:100%;font:inherit;padding:8px;margin:6px 0 10px}
+#library button{padding:7px;margin:2px 0;font-size:14px}
+#library button:disabled{opacity:.45;cursor:default}
+#saved{display:block;color:#006958;margin-top:8px}
+#saved.error{color:#ad3020}
 </style>
-<header><span>◆</span> Event Buylist <span class="version">v1.0.0</span></header>
-<main>
+<header><span>◆</span> Event Buylist <span class="version">v1.1.0</span></header>
+<main inert>
 <aside>
+<div id="library">
+<b>買取表</b>
+<select id="sheets" aria-label="保存した買取表"></select>
+<button id="create">新規</button>
+<button id="rename">名前変更</button>
+<button id="copy">別名で保存</button>
+<small id="saved" role="status">読み込み中…</small>
+</div>
 <label>店名・イベント名<input id="brand" value="EVENT BUYLIST" maxlength="12"></label>
 <label>見出し<input id="banner" value="FAB高額買取" maxlength="13"></label>
 <form>
@@ -77,11 +91,11 @@ dialog::backdrop{background:#062449aa}
 <small>英語版の価格を入力すると、上の買取価格を日本語版として表示します。</small>
 <button type="submit">買取表に追加</button>
 <button type="reset" hidden>キャンセル</button>
-<small>入力内容はページを閉じると消えます。保存にはブラウザの印刷からPDFを選んでください。</small>
+<small>入力途中の内容も自動保存します。「保存済み」を確認してから閉じてください。</small>
 </form></aside>
 <section>
 <h2>イベント買取表　<span id="count" aria-live="polite">0件</span></h2>
-<h2><button onclick="window.print()">印刷・PDF保存</button>　<small>商品にカーソルを合わせるかタップして編集</small></h2>
+<h2><button onclick="window.print()">印刷・PDF保存</button> <button id="undo" disabled>削除を元に戻す</button>　<small>商品にカーソルを合わせるかタップして編集</small></h2>
 <div id="list"></div>
 </section>
 </main>

@@ -26,7 +26,7 @@ function render() {
     list.append(page)
   }
 }
-select('#brand').oninput = select('#banner').oninput = render
+select('#brand').oninput = select('#banner').oninput = () => { render(); changed() }
 render()
 
 function showImage(url) {
@@ -36,14 +36,29 @@ function showImage(url) {
 }
 
 file.onchange = () => {
-  if (pending.startsWith('blob:')) URL.revokeObjectURL(pending)
-  pending = file.files.length ? URL.createObjectURL(file.files[0]) : ''
-  file.required = !pending && !editing
-  showImage(pending || editing?.querySelector('img').src)
+  const image = file.files[0]
+  if (!image) return
+  const reader = reading = new FileReader()
+  statusMessage('画像を読み込み中…')
+  reader.onload = () => {
+    if (reader !== reading) return
+    reading = null
+    pending = reader.result
+    file.required = false
+    showImage(pending)
+    changed()
+  }
+  reader.onerror = () => {
+    if (reader !== reading) return
+    reading = null
+    file.value = ''
+    changed()
+    alert('画像を読み込めませんでした。')
+  }
+  reader.readAsDataURL(image)
 }
-
-form.onreset = () => {
-  if (pending.startsWith('blob:')) URL.revokeObjectURL(pending)
+function resetEditor() {
+  reading = null
   pending = ''
   editing = null
   file.required = true
@@ -52,23 +67,52 @@ form.onreset = () => {
   select('[type=submit]').textContent = '買取表に追加'
   select('[type=reset]').hidden = true
 }
+form.onreset = resetEditor
+select('[type=reset]').onclick = e => {
+  e.preventDefault()
+  form.reset()
+  changed()
+}
+form.oninput = e => { if (e.target !== file) changed() }
 
 form.onsubmit = event => {
   event.preventDefault()
+  if (reading) return alert('画像の読み込みをお待ちください。')
   const version = edition.value.trim()
-  const extra = english.value
-  const lines = product.lines(titleText.value, version, amount.value, extra)
-  const item = lines && product(titleText.value, amount.value)
-  if (!item) return alert('商品名と、円単位の有効な整数を入力してください。')
+  const value = amount.value, extra = english.value
+  if (!product.lines(titleText.value,version,value,extra)) return alert('商品名と、円単位の有効な整数を入力してください。')
   if (!preview.complete || !preview.naturalWidth) return alert('画像を読み込めません。画像を確認してください。')
-  const card = editing || select('#card').content.firstElementChild.cloneNode(true)
+  const item = {name:titleText.value.trim(),version,value,extra,url:pending || editing.item.url}
+  const index = editing ? cards.indexOf(editing) : cards.length
+  current().cards[index] = item
+  cards[index] = makeCard(item)
+  form.reset()
+  render()
+  changed()
+}
+
+function editCard(card) {
+  form.reset()
+  editing = card
+  const {name,version,value,extra,url} = card.item
+  file.required = false
+  showImage(url)
+  titleText.value = name
+  amount.value = value
+  edition.value = version
+  english.value = extra
+  select('#heading').textContent = '商品を編集'
+  select('[type=submit]').textContent = '変更を保存'
+  select('[type=reset]').hidden = false
+}
+
+function makeCard(item) {
+  const {name,version,value,extra,url} = item
+  const lines = product.lines(name,version,value,extra)
+  const card = select('#card').content.firstElementChild.cloneNode(true)
+  card.item = item
   const image = card.querySelector('img')
-  if (pending) {
-    if (editing && image.src.startsWith('blob:')) URL.revokeObjectURL(image.src)
-    image.src = pending
-    pending = ''
-  }
-  const value = amount.value
+  image.src = url
   card.querySelector('b').textContent = item.name
   image.alt = item.name
   card.title = item.name
@@ -79,29 +123,22 @@ form.onsubmit = event => {
   prices.style.fontSize = Math.min(3, 23 / Math.max(...lines.map(line => line.length))) + 'cqw'
   const [edit, remove] = card.querySelectorAll('button')
   edit.onclick = () => {
-    form.reset()
-    editing = card
-    file.required = false
-    showImage(image.src)
-    titleText.value = item.name
-    amount.value = value
-    edition.value = version
-    english.value = extra
-    select('#heading').textContent = '商品を編集'
-    select('[type=submit]').textContent = '変更を保存'
-    select('[type=reset]').hidden = false
+    editCard(card)
     titleText.focus()
+    changed()
   }
   remove.onclick = () => {
     if (!confirm(item.name + ' を買取表から削除しますか？')) return
     if (editing === card) form.reset()
-    if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src)
-    cards.splice(cards.indexOf(card), 1)
+    const index = cards.indexOf(card)
+    current().removed.push({index,item})
+    current().cards.splice(index,1)
+    cards.splice(index,1)
+    undo.disabled = false
     render()
+    changed()
   }
-  if (!editing) cards.push(card)
-  form.reset()
-  render()
+  return card
 }
 
 const dialog = select('#catalog')
@@ -112,7 +149,7 @@ const more = select('#more')
 const autoSave = Boolean(window.autoSave)
 select('#saveMode').textContent = autoSave
   ? '自動保存オン ｜ 公式から読み込んだ候補画像を「公式画像」に保存します。'
-  : '自動保存オフ ｜ 自動保存するには Event-Buylist.cmd から開いてください。'
+  : '公式画像の自動保存オフ ｜ 画像を自動保存するには Event-Buylist.cmd から開いてください。'
 let matches = []
 let timer
 
@@ -125,7 +162,7 @@ select('#find').onclick = () => {
 select('#closeSearch').onclick = () => dialog.close()
 
 function choose(row, url) {
-  if (pending.startsWith('blob:')) URL.revokeObjectURL(pending)
+  reading = null
   pending = url
   file.value = ''
   file.required = false
@@ -133,6 +170,7 @@ function choose(row, url) {
   titleText.value = row.name
   edition.value = row.version
   dialog.close()
+  changed()
   amount.focus()
   amount.select()
 }
@@ -203,3 +241,139 @@ query.oninput = () => {
   timer = setTimeout(updateSearch, 280)
 }
 more.onclick = showMore
+
+const brand = select('#brand'), banner = select('#banner')
+const sheets = select('#sheets'), saved = select('#saved'), undo = select('#undo')
+const fields = [titleText, edition, amount, english]
+const blank = name => ({name, brand:brand.defaultValue, banner:banner.defaultValue,
+  cards:[], removed:[], draft:{values:[], url:'', index:-1}})
+let state, revision, dirty = false, writing = false, reading = null
+const current = () => state.lists[state.active]
+
+async function exchange(request) {
+  if (location.protocol === 'file:') return browserStore(request)
+  const response = await fetch('/state', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(request)})
+  if (response.status === 409) throw Error('別の画面で更新されました。未保存の内容を控えてから開き直してください。')
+  if (!response.ok) throw Error('保存先と通信できません。起動画面と空き容量を確認してください。')
+  return response.json()
+}
+
+function browserStore(request) {
+  return new Promise((resolve,reject) => {
+    const open = indexedDB.open('event-buylist',1)
+    open.onupgradeneeded = () => open.result.createObjectStore('editor')
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const db = open.result
+      const tx = db.transaction('editor','readwrite')
+      const store = tx.objectStore('editor')
+      const get = store.get('state')
+      let result
+      get.onsuccess = () => {
+        result = get.result || [0,null]
+        if (!request.state) return
+        if (request.revision !== result[0]) return tx.abort()
+        result = [result[0]+1, request.state]
+        store.put(result,'state')
+      }
+      tx.onabort = () => reject(Error('別画面での変更または保存容量を確認してください。'))
+      tx.oncomplete = () => resolve(result)
+      db.close()
+    }
+  })
+}
+
+function statusMessage(message,error=false) {
+  saved.textContent = message
+  saved.classList.toggle('error',error)
+}
+function changed() {
+  const sheet = current()
+  sheet.brand = brand.value
+  sheet.banner = banner.value
+  sheet.draft = {values:fields.map(f=>f.value),url:pending,index:cards.indexOf(editing)}
+  dirty = true
+  statusMessage('保存中…')
+  flush()
+}
+async function flush() {
+  if (writing || reading) return
+  writing = true
+  try {
+    while (dirty && !reading) {
+      dirty = false
+      const result = await exchange({revision,state})
+      revision = result[0]
+    }
+    if (!reading) statusMessage(location.protocol === 'file:' ? '保存済み（ブラウザ内）' : '保存済み（このPC）')
+  } catch (error) {
+    dirty = true
+    statusMessage('未保存　' + error.message + '　ここを押して再試行',true)
+  } finally { writing = false }
+}
+saved.onclick = () => { if (dirty) flush() }
+window.addEventListener('beforeunload', e=>{
+  if (dirty || writing || reading) { e.preventDefault(); e.returnValue = true }
+})
+
+function loadSheet() {
+  form.reset()
+  const sheet = current()
+  sheets.replaceChildren(...state.lists.map((s,i)=>new Option(s.name,i)))
+  sheets.selectedIndex = state.active
+  brand.value = sheet.brand
+  banner.value = sheet.banner
+  cards.splice(0,cards.length,...sheet.cards.map(makeCard))
+  undo.disabled = !sheet.removed.length
+  render()
+  const {values,url,index} = sheet.draft
+  if (cards[index]) editCard(cards[index])
+  fields.forEach((field,i)=>field.value=values[i] || '')
+  if (url) { pending=url; file.required=false; showImage(url) }
+}
+sheets.onchange = () => {
+  state.active = sheets.selectedIndex
+  loadSheet()
+  changed()
+}
+for (const action of ['create','rename','copy']) {
+  select('#'+action).onclick = () => {
+    const name = prompt('買取表の名前',action==='rename' ? current().name : '')?.trim()
+    if (!name || (action==='rename' && name===current().name)) return
+    if (state.lists.some(s=>s.name===name)) return alert('同じ名前の買取表があります。')
+    if (action==='rename') current().name=name
+    else {
+      const sheet = action==='copy' ? structuredClone(current()) : blank(name)
+      sheet.name=name
+      if (action==='copy') sheet.removed=[]
+      state.active = state.lists.push(sheet)-1
+    }
+    loadSheet()
+    changed()
+  }
+}
+undo.onclick = () => {
+  const sheet=current()
+  const last=sheet.removed.pop()
+  if (!last) return
+  sheet.cards.splice(last.index,0,last.item)
+  cards.splice(last.index,0,makeCard(last.item))
+  undo.disabled = !sheet.removed.length
+  render()
+  changed()
+}
+
+async function startEditor() {
+  try {
+    const result = await exchange({})
+    revision = result[0]
+    state = result[1] || {active:0,lists:[blank('買取表 1')]}
+    loadSheet()
+    select('main').inert=false
+    statusMessage(location.protocol==='file:' ? 'ブラウザ内に自動保存' : 'このPCに自動保存')
+  } catch (error) {
+    statusMessage('読み込み失敗。起動画面を確認してください。' + error.message,true)
+  }
+}
+startEditor()

@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from urllib.request import build_opener, HTTPRedirectHandler
 
+from storage import exchange
 from build_catalog import ROOT, PUBLIC
 
 ARCHIVE = ROOT / '公式画像'
@@ -93,6 +94,32 @@ def resource(name, rows, script):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if (self.path != '/state' or self.headers.get('Host') != self.server.address
+                or self.headers.get('Origin') != 'http://' + self.server.address
+                or self.headers.get('Content-Type') != 'application/json'):
+            self.send_error(403)
+            return
+        try:
+            size = int(self.headers['Content-Length'])
+            if not 0 < size <= 128 * 1024 * 1024:
+                self.send_error(413)
+                return
+            request = json.loads(self.rfile.read(size))
+            result = exchange(ROOT / 'buylist.sqlite3', request.get('revision'), request.get('state'))
+        except FileExistsError:
+            self.send_error(409)
+            return
+        except (ValueError, TypeError, AttributeError):
+            self.send_error(400)
+            return
+        body = json.dumps(result, ensure_ascii=False).encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         if (self.headers.get('Host') != self.server.address
                 or self.headers.get('Sec-Fetch-Site') not in (None, 'none', 'same-origin')):
