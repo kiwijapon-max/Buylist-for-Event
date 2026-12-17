@@ -377,3 +377,13 @@ async function startEditor() {
   }
 }
 startEditor()
+
+let editorTitle
+window.addEventListener('beforeprint', () => {
+  editorTitle ??= document.title
+  document.title = banner.value.trim() || brand.value.trim() || '買取表'
+})
+window.addEventListener('afterprint', () => {
+  if (editorTitle !== undefined) document.title = editorTitle
+  editorTitle = undefined
+})

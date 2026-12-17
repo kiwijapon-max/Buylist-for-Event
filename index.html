@@ -45,8 +45,8 @@ em:empty{display:none}
 .actions button{padding:.4cqw;margin:.6cqw;font-size:2cqw;color:#172740}
 footer{background:#073554;color:#d1fff0;font:bold 1.8cqw/5cqw system-ui;letter-spacing:.06em}
 @media(max-width:720px){main{grid-template-columns:1fr;margin:20px auto}}
-@page{size:A4;margin:10mm}
-@media print{header,aside,.actions,h2,.slot{display:none}main{display:block;width:100%;margin:0}.page{margin:0;box-shadow:none;break-after:page}.page:last-child{break-after:auto}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@page{size:A4;margin:0}
+@media print{header,aside,.actions,h2,.slot,dialog{display:none!important}#list{padding:0 10mm}main{display:block;width:100%;margin:0}.page{border-top:10mm solid white;margin:0;box-shadow:none;break-after:page}.page:last-child{break-after:auto}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
 #find{background:#064b76;color:white}
 dialog{width:min(940px,96%);border:0;border-radius:18px;color:#073554;padding:20px;max-height:90vh}
